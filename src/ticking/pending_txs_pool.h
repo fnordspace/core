@@ -192,12 +192,11 @@ public:
     }
 
     // Check whether tick is inside the tick range currently stored by the pool.
+    // Lock-free hint: the result may be stale, add() checks again under the lock.
     static bool isTickInStorage(unsigned int tick)
     {
-        ACQUIRE(lock);
-        const bool res = tickInStorage(tick);
-        RELEASE(lock);
-        return res;
+        const unsigned int first = (unsigned int)ATOMIC_LOAD32(firstStoredTick);
+        return tick >= first && tick < first + PENDING_TXS_POOL_NUM_TICKS;
     }
 
     // Return number of transactions scheduled for the specified tick.

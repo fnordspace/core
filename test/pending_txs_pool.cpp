@@ -550,6 +550,7 @@ TEST(TestPendingTxsPool, TxsWithSrcBalance0AreRejected)
         pendingTxsPool.deinit();
     }
 }
+
 TEST(TestPendingTxsPool, IsTickInStorage)
 {
     TestPendingTxsPool pendingTxsPool;
@@ -565,6 +566,15 @@ TEST(TestPendingTxsPool, IsTickInStorage)
     pendingTxsPool.incrementFirstStoredTick();
     EXPECT_FALSE(pendingTxsPool.isTickInStorage(tick0));
     EXPECT_TRUE(pendingTxsPool.isTickInStorage(tick0 + PENDING_TXS_POOL_NUM_TICKS));
+
+    // new initial tick outside of the old window (full reset)
+    const unsigned int tick1 = tick0 + 10 * PENDING_TXS_POOL_NUM_TICKS;
+    pendingTxsPool.beginEpoch(tick1);
+    EXPECT_FALSE(pendingTxsPool.isTickInStorage(tick0 + 1));
+    EXPECT_FALSE(pendingTxsPool.isTickInStorage(tick1 - 1));
+    EXPECT_TRUE(pendingTxsPool.isTickInStorage(tick1));
+    EXPECT_TRUE(pendingTxsPool.isTickInStorage(tick1 + PENDING_TXS_POOL_NUM_TICKS - 1));
+    EXPECT_FALSE(pendingTxsPool.isTickInStorage(tick1 + PENDING_TXS_POOL_NUM_TICKS));
 
     pendingTxsPool.deinit();
 }
