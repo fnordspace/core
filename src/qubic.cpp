@@ -1433,7 +1433,9 @@ static void processBroadcastTransaction(Peer* peer, RequestResponseHeader* heade
     appendNumber(dbgMsg, system.tick, FALSE);
 #endif
 
-    if (request->checkValidity() && transactionSize == header->size() - sizeof(RequestResponseHeader))
+    // The pool window starts at system.tick, so system.tick + 1 (needed for tick data) always passes.
+    if (request->checkValidity() && transactionSize == header->size() - sizeof(RequestResponseHeader)
+        && pendingTxsPool.isTickInStorage(request->tick))
     {
 #if !defined(NDEBUG) && 1
         appendText(dbgMsg, L" valid");
@@ -1445,12 +1447,10 @@ static void processBroadcastTransaction(Peer* peer, RequestResponseHeader* heade
 #if !defined(NDEBUG) && 1
             appendText(dbgMsg, L" verified");
 #endif
-            if (header->isDejavuZero())
+            if (pendingTxsPool.add(request) && header->isDejavuZero())
             {
                 enqueueResponse(NULL, header);
             }
-
-            pendingTxsPool.add(request);
 
             unsigned int tickIndex = ts.tickToIndexCurrentEpoch(request->tick);
             ts.tickData.acquireLock();

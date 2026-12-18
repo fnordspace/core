@@ -191,6 +191,15 @@ public:
         RELEASE(lock);
     }
 
+    // Check whether tick is inside the tick range currently stored by the pool.
+    static bool isTickInStorage(unsigned int tick)
+    {
+        ACQUIRE(lock);
+        const bool res = tickInStorage(tick);
+        RELEASE(lock);
+        return res;
+    }
+
     // Return number of transactions scheduled for the specified tick.
     static unsigned int getNumberOfPendingTickTxs(unsigned int tick)
     {
